@@ -2,22 +2,28 @@
 
 import { useState } from "react";
 import Ingest from "@/components/Ingest";
-import CriticalCard from "@/components/CriticalCard";
-import { processMedicalData, MedicalRecordInfo } from "@/lib/gemini";
+import dynamic from "next/dynamic";
+import { MedicalRecordInfo, processMedicalData, ProcessPayload } from '@/lib/gemini';
 import { Activity } from "lucide-react";
+
+const CriticalCard = dynamic(() => import("@/components/CriticalCard"), { ssr: false });
 
 export default function Home() {
   const [medicalData, setMedicalData] = useState<MedicalRecordInfo | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleProcess = async (text: string) => {
+  const handleProcess = async (payload: ProcessPayload) => {
+    setLoading(true);
     setError(null);
     try {
-      const extractedData = await processMedicalData(text);
-      setMedicalData(extractedData);
+      const data = await processMedicalData(payload);
+      setMedicalData(data);
     } catch (err: any) {
       console.error(err);
       setError("Failed to process medical data. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 

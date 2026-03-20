@@ -3,8 +3,6 @@
 import { Activity, ShieldAlert, HeartPulse, User, Pill, ArrowLeft, Download, CheckCircle2 } from "lucide-react";
 import type { MedicalRecordInfo } from "@/lib/gemini";
 import { useRef, useState } from "react";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
 
 interface CriticalCardProps {
   data: MedicalRecordInfo;
@@ -27,17 +25,57 @@ export default function CriticalCard({ data, onReset }: CriticalCardProps) {
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
 
-    // 2. Generate PDF Summary
+    // 2. Generate PDF Summary natively to avoid CSS `lab` color parsing errors in html2canvas
     if (cardRef.current) {
       try {
-        const canvas = await html2canvas(cardRef.current, { scale: 2, backgroundColor: "#0B0F19" });
-        const imgData = canvas.toDataURL('image/png');
-        const pdf = new jsPDF({
-          orientation: "portrait",
-          unit: "px",
-          format: [canvas.width, canvas.height]
-        });
-        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        const { jsPDF } = await import("jspdf");
+        const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "letter" });
+        
+        pdf.setFontSize(22);
+        pdf.setTextColor(220, 38, 38); // Red
+        pdf.text("CRITICAL MEDICAL HANDOFF", 40, 50);
+
+        pdf.setFontSize(14);
+        pdf.setTextColor(0, 0, 0);
+        pdf.text(`Patient Name: ${data.fullName || "UNKNOWN"}`, 40, 90);
+        pdf.text(`Age: ${data.age || "N/A"}`, 40, 110);
+
+        pdf.setFontSize(16);
+        pdf.setTextColor(220, 38, 38);
+        pdf.text("Known Allergies:", 40, 150);
+        pdf.setFontSize(12);
+        pdf.setTextColor(0, 0, 0);
+        if (data.allergies && data.allergies.length > 0) {
+          data.allergies.forEach((alg, i) => pdf.text(`- ${alg}`, 50, 170 + (i * 15)));
+        } else {
+          pdf.text("No known allergies extracted.", 50, 170);
+        }
+
+        pdf.setFontSize(16);
+        pdf.setTextColor(37, 99, 235); // Blue
+        const medY = 220 + (data.allergies?.length || 1) * 15;
+        pdf.text("Current Medications:", 40, medY);
+        pdf.setFontSize(12);
+        pdf.setTextColor(0, 0, 0);
+        if (data.currentMedications && data.currentMedications.length > 0) {
+          data.currentMedications.forEach((med, i) => pdf.text(`- ${med}`, 50, medY + 20 + (i * 15)));
+        } else {
+          pdf.text("No current medications listed.", 50, medY + 20);
+        }
+
+        pdf.setFontSize(16);
+        pdf.setTextColor(217, 119, 6); // Amber
+        const histY = medY + 60 + (data.currentMedications?.length || 1) * 15;
+        pdf.text("Major Medical History:", 40, histY);
+        pdf.setFontSize(12);
+        pdf.setTextColor(0, 0, 0);
+        if (data.majorMedicalHistory && data.majorMedicalHistory.length > 0) {
+          data.majorMedicalHistory.forEach((hist, i) => {
+            const lines = pdf.splitTextToSize(`- ${hist}`, 500);
+            pdf.text(lines, 50, histY + 20 + (i * 25));
+          });
+        }
+
         pdf.save(`patient_${data.fullName?.replace(/\s/g, '_') || 'handoff'}.pdf`);
       } catch (e) {
         console.error("Failed to generate PDF", e);
