@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-success: #22C55E;
+  --color-brand-warning: #F59E0B;
+  --color-brand-danger: #EF4444;
+  --color-brand-dark: #0B0F19;
+  --color-brand-gray: #1E293B;
+
+  --font-geist-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-geist-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+:root {
+  --background: #0B0F19; /* Very dark blue/black background */
+  --foreground: #f8fafc;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-geist-sans);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Base Utility Classes for Mission Critical */
+.bg-critical-dark {
+  background-color: #0B0F19;
+}
+.bg-critical-card {
+  background-color: #1E293B; /* Slightly lighter for cards */
+}
+.text-critical-success {
+  color: #22C55E;
+}
+.text-critical-warning {
+  color: #F59E0B;
+}
+.text-critical-danger {
+  color: #EF4444;
+}
+.border-critical-success {
+  border-color: #22C55E;
+}
+.border-critical-warning {
+  border-color: #F59E0B;
+}
